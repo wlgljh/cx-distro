@@ -31,6 +31,7 @@ class Demo:
         self.requests = []
         self.hits = collections.Counter()
         self.effects = []
+        self.tag_effects = []
         self.bad_all = False
 
     def __enter__(self):
@@ -75,6 +76,11 @@ class Demo:
                 data = file.read_bytes()
                 if name in ("Packages", "InRelease") and this.bad_all:
                     data = b"x" + data[1:]
+                if name.startswith("cx-lab-tag") and name.endswith(".deb") and this.tag_effects:
+                    failure = this.tag_effects.pop(0)
+                    if failure:
+                        self.send_error(failure)
+                        return
                 if name.startswith("cx-lab-lib") and name.endswith(".deb") and this.effects:
                     effect = this.effects.pop(0)
                     if effect == "bad":
@@ -156,8 +162,10 @@ Acquire::Retries "0";
             f.read_text().strip() for f in (self.root / "usr/share/cx-lab").glob("*") if f.is_file()
         )
 
-    def run(self, *args, check=False):
-        cp = subprocess.run(args, env=self.env, text=True, capture_output=True, timeout=20, cwd=self.tmp)
+    def run(self, *args, check=False, answer=None):
+        cp = subprocess.run(
+            args, env=self.env, input=answer, text=True, capture_output=True, timeout=20, cwd=self.tmp
+        )
         if check and cp.returncode:
             print((cp.stdout + cp.stderr)[-1540:])
             raise ValueError(args[:2])

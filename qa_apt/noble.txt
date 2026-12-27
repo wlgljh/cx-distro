@@ -1,4 +1,4 @@
-Signed fixture 25 files. No production keys or installed files used.
+Signed fixture 33 files. No production keys or installed files used.
 PRETTY_NAME="Ubuntu 24.04.5 LTS" apt 2.8.4 (amd64) 3.12.3
 PASS healthy attempts 1 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
 PASS temporary-503 attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
@@ -6,6 +6,8 @@ PASS transient-corruption attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-
 PASS truncated attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
 PASS missing-dependency attempts 2 updates 1 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
 PASS new-package attempts 2 updates 1 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS stale-dependency-version attempts 2 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
+PASS stale-explicit-lib attempts 2 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
 PASS stale-index attempts 2 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
 PASS refresh-retry attempts 3 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
 PASS retry-refresh attempts 3 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
@@ -18,6 +20,10 @@ PASS persistent-corruption attempts 2 updates 0 installed []
 PASS persistent-404 attempts 2 updates 1 installed []
 PASS untrusted-refresh attempts 1 updates 1 installed []
 PASS misspelled-name attempts 2 updates 1 installed []
+PASS wrong-plus-pin attempts 2 updates 1 installed []
+PASS double-plus-pin attempts 2 updates 1 installed []
+PASS wrong-plus-name attempts 2 updates 1 installed []
+PASS valid-plus attempts 1 updates 0 installed ['cx-lab-app 1.0+', 'cx-lab-g++ 1.0', 'cx-lab-lib 1.0']
 PASS upgrade: rejected bad 2.0, kept 1.0 files and dpkg status, installed intact 2.0
 PASS learned a cold transfer for the same plan
 PASS one failed post-install hook, no replay, no saved hint
@@ -25,4 +31,7 @@ PASS conflicting installed package was not removed
 PASS local file source stopped before applying without staged archives
 PASS already installed, one success notification
 PASS failed install precondition blocked downloads and apply
-passed 25
+PASS 404 then mixed 404 and bad hash, one refresh and one cold retry
+PASS downgrade blocked with -y, declined then accepted at prompt
+PASS change held blocked with -y, declined then accepted at prompt
+passed 34

@@ -12,9 +12,12 @@ NEW = ["cx-lab-app 2.0", "cx-lab-lib 2.0", "cx-lab-tag 1.0"]
 TMP = Path("/tmp")
 
 
-def checked(d, success=True, attempts=1):
+def checked(d, success=True, attempts=1, answer=None):
     before = set(TMP.glob("cx-apt-*"))
-    result = d.install("--recover")
+    if answer is None:
+        result = d.install("--recover")
+    else:
+        result = d.run(*d.cm, "install", "lab", "--recover", answer=answer)
     assert set(TMP.glob("cx-apt-*")) == before, "leftover staging directory"
     assert d.signatures == d.snapshot(), "shared index changed"
     assert not any((d.root / "var/cache/apt/archives").glob("*.deb"))
@@ -40,7 +43,7 @@ def scenario(name, effects, count, expect, start="old", now="old", invalid=False
         if not expect:
             assert not (d.root / "var/lib/dpkg/status").read_bytes()
             assert not (d.home / ".cache/cx/apt-retry").exists()
-        if name == "misspelled-name":
+        if name in ("misspelled-name", "wrong-plus-pin", "wrong-plus-name", "double-plus-pin"):
             assert not [f for f in d.hits if f.endswith(".deb")]
         if name in ("unauthorized", "forbidden"):
             assert "access denied" in r.stderr
@@ -129,6 +132,49 @@ def conflict():
         print("PASS conflicting installed package was not removed")
 
 
+def mixed():
+    with Demo() as d:
+        # Refresh when the library is absent, then fail two different files.
+        d.effects = [404, "bad"]
+        d.tag_effects = [None, 404]
+        checked(d, True, 3)
+        assert d.versions() == OLD and not d.effects and not d.tag_effects
+        assert d.hits["InRelease"] == 1 and not (d.home / ".cache/cx/apt-retry").exists()
+        assert any("no-cache" in h.lower() for f, h in d.requests if f.endswith(".deb"))
+        print("PASS 404 then mixed 404 and bad hash, one refresh and one cold retry")
+
+
+def interactive(held):
+    with Demo("both") as d:
+        if held:
+            d.write("cx-lab-lib@1.0")
+        checked(d)
+        if held:
+            d.run("dpkg", f"--root={d.root}", "--set-selections", answer="cx-lab-lib hold\n", check=True)
+            d.write("cx-lab-lib@2.0")
+            expected = ["cx-lab-lib 2.0"]
+        else:
+            d.write("cx-lab-app@1.0")
+            expected = ["cx-lab-app 1.0", *NEW[1:]]
+        status = d.root / "var/lib/dpkg/status"
+        before, saved = status.read_bytes(), d.versions()
+        d.hits.clear()
+        refused = checked(d, False)
+        assert "without --yes" in refused.stderr
+        assert status.read_bytes() == before and d.versions() == saved
+        assert not [n for n in d.hits if n.endswith(".deb")]
+        declined = checked(d, False, answer="n\n")
+        assert status.read_bytes() == before and d.versions() == saved
+        assert "[Y/n]" in declined.stdout or "[y/N]" in declined.stdout, declined.stdout
+        accepted = checked(d, True, answer="y\n")
+        assert d.versions() == expected, accepted.stdout
+        print(
+            "PASS",
+            "change held" if held else "downgrade",
+            "blocked with -y, declined then accepted at prompt",
+        )
+
+
 def local():
     with Demo() as d:
         temp = d.tmp / "local"
@@ -152,6 +198,8 @@ cases = [
     ("truncated", ["cut"], 2, OLD),
     ("missing-dependency", [], 2, OLD, "nodep", "old"),
     ("new-package", [], 2, OLD, "none", "old"),
+    ("stale-dependency-version", [], 2, NEW, "stale_dep", "new"),
+    ("stale-explicit-lib", [], 2, NEW, "stale_dep", "new", False, "cx-lab-app, cx-lab-lib, cx-lab-tag"),
     ("stale-index", [404], 2, NEW, "old", "new"),
     ("refresh-retry", [404, "bad"], 3, NEW, "old", "new"),
     ("retry-refresh", [503, 404], 3, NEW, "old", "new"),
@@ -164,6 +212,19 @@ cases = [
     ("persistent-404", [404, 404], 2, []),
     ("untrusted-refresh", [404], 1, [], "old", "new", True),
     ("misspelled-name", [], 2, [], "old", "old", False, "cx.lab.app"),
+    ("wrong-plus-pin", [], 2, [], "old", "old", False, "cx-lab-app@1.0+"),
+    ("double-plus-pin", [], 2, [], "punctuation", "punctuation", False, "cx-lab-app@1.0++"),
+    ("wrong-plus-name", [], 2, [], "old", "old", False, "cx-lab-app+"),
+    (
+        "valid-plus",
+        [],
+        1,
+        ["cx-lab-app 1.0+", "cx-lab-g++ 1.0", "cx-lab-lib 1.0"],
+        "punctuation",
+        "punctuation",
+        False,
+        "cx-lab-g++, cx-lab-app@1.0+",
+    ),
 ]
 if __name__ == "__main__":
     print(
@@ -173,7 +234,9 @@ if __name__ == "__main__":
     )
     for row in cases:
         scenario(*row)
-    extra = [upgrade, cache, post_failure, conflict, local, no_op, precondition]
+    extra = [upgrade, cache, post_failure, conflict, local, no_op, precondition, mixed]
     for test in extra:
         test()
-    print("passed", len(cases) + len(extra))
+    interactive(False)
+    interactive(True)
+    print("passed", len(cases) + len(extra) + 2)

@@ -75,6 +75,8 @@ with tempfile.TemporaryDirectory(prefix="cx-repo-") as temp:
         lib2 = package(root, "cx-lab-lib", "2.0", None)
         app1 = package(root, "cx-lab-app", "1.0", "cx-lab-lib (>= 1.0)")
         app2 = package(root, "cx-lab-app", "2.0", "cx-lab-lib (>= 2.0)")
+        tagged = package(root, "cx-lab-app", "1.0+", "cx-lab-lib (>= 1.0)")
+        compiler = package(root, "cx-lab-g++", "1.0")
         tag = package(root, "cx-lab-tag", "1.0", None)
         blocker = package(root, "cx-lab-blocker", "1.0", conflict="cx-lab-tag")
         for idx, content in {
@@ -82,6 +84,8 @@ with tempfile.TemporaryDirectory(prefix="cx-repo-") as temp:
             "old": lib1 + app1 + tag,
             "new": lib2 + app2 + tag,
             "nodep": app1 + tag,
+            "stale_dep": app2 + lib1 + tag,
+            "punctuation": app1 + tagged + compiler + lib1 + tag,
             "none": tag,
             "both": lib1 + lib2 + app1 + app2 + tag,
         }.items():
