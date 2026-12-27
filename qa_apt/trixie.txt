@@ -1,0 +1,27 @@
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)" apt 3.0.4 (amd64) 3.12.16
+PASS healthy attempts 1 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS temporary-503 attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS transient-corruption attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS truncated attempts 2 updates 0 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS missing-dependency attempts 2 updates 1 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS new-package attempts 2 updates 1 installed ['cx-lab-app 1.0', 'cx-lab-lib 1.0', 'cx-lab-tag 1.0']
+PASS stale-index attempts 2 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
+PASS refresh-retry attempts 3 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
+PASS retry-refresh attempts 3 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
+PASS pinned-version attempts 2 updates 1 installed ['cx-lab-app 2.0', 'cx-lab-lib 2.0', 'cx-lab-tag 1.0']
+PASS vanished-pin attempts 2 updates 1 installed []
+PASS unauthorized attempts 1 updates 0 installed []
+PASS forbidden attempts 1 updates 0 installed []
+PASS persistent-503 attempts 2 updates 0 installed []
+PASS persistent-corruption attempts 2 updates 0 installed []
+PASS persistent-404 attempts 2 updates 1 installed []
+PASS untrusted-refresh attempts 1 updates 1 installed []
+PASS misspelled-name attempts 2 updates 1 installed []
+PASS upgrade: rejected bad 2.0, kept 1.0 files and dpkg status, installed intact 2.0
+PASS learned a cold transfer for the same plan
+PASS one failed post-install hook, no replay, no saved hint
+PASS conflicting installed package was not removed
+PASS local file source stopped before applying without staged archives
+PASS already installed, one success notification
+PASS failed install precondition blocked downloads and apply
+passed 25
